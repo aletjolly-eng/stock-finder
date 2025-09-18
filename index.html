@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Treasure Finder!</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 2rem; background-color: #f0f8ff; }
+        h1 { color: #0066cc; }
+        button { padding: 15px 30px; font-size: 1.5rem; background-color: #4CAF50; color: white; border: none; border-radius: 10px; cursor: pointer; }
+        button:disabled { background-color: #cccccc; }
+        #results { margin-top: 2rem; font-size: 1.2rem; }
+        .stock { background-color: #e7f3fe; margin: 10px auto; padding: 10px; width: 50%; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🏴‍☠️ Stock Treasure Finder! 🏴‍☠️</h1>
+    <p>Click the button to find the shiny stocks!</p>
+    
+    <button onclick="getStocks()">Find Treasure!</button>
+    
+    <div id="results"></div>
+
+    <script>
+        async function getStocks() {
+            const button = document.querySelector('button');
+            const resultsDiv = document.getElementById('results');
+            
+            button.textContent = 'Looking for treasure...';
+            button.disabled = true;
+            resultsDiv.innerHTML = '<p>⚓ Sailing the market seas...</p>';
+
+            try {
+                const response = await fetch('/.netlify/functions/screener');
+                const stocks = await response.json();
+
+                resultsDiv.innerHTML = '<h2>💰 Treasure Found! 💰</h2>';
+                if (stocks.length === 0) {
+                    resultsDiv.innerHTML += '<p>No treasure today. Try again later!</p>';
+                } else {
+                    stocks.forEach(stock => {
+                        resultsDiv.innerHTML += `
+                            <div class="stock">
+                                <strong>${stock.symbol}</strong>: $${stock.price} 
+                                | <span style="color: green; font-weight: bold;">🔺 +${stock.perf_5d}%</span>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<p>❌ Oh no! A storm hit the server! Try again soon.</p>';
+            } finally {
+                button.textContent = 'Find Treasure!';
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
+
